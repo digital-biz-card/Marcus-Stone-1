@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Marcus Stone — Luxury Real Estate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+/* ─────────────────────────────────────────
+   RESET & TOKENS
+───────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Warm light palette — no dark surfaces */
+  --canvas:      #F5F0E8;
+  --paper:       #FDFBF7;
+  --white:       #FFFFFF;
+
+  /* Gold family */
+  --gold:        #B8945A;
+  --gold-deep:   #8F6E35;
+  --gold-mid:    #C9A96E;
+  --gold-light:  #DEC08A;
+  --gold-pale:   #F0E4CC;
+  --gold-faint:  rgba(184,148,90,0.08);
+  --gold-soft:   rgba(184,148,90,0.15);
+
+  /* Hero warm tones (light, NOT black) */
+  --hero-from:   #EDE3D0;
+  --hero-to:     #DDD0B8;
+
+  /* Ink */
+  --ink:         #1E1A14;
+  --ink-mid:     #4A4236;
+  --ink-muted:   #7A6E60;
+  --ink-faint:   #A89E92;
+
+  /* Borders */
+  --border:      rgba(184,148,90,0.2);
+  --border-lt:   rgba(184,148,90,0.12);
+
+  /* Shadows */
+  --sh-sm: 0 2px 12px rgba(100,80,40,0.07);
+  --sh-md: 0 6px 28px rgba(100,80,40,0.1);
+  --sh-lg: 0 16px 56px rgba(100,80,40,0.13);
+
+  /* Radii */
+  --r-xs: 8px; --r-sm: 12px; --r-md: 18px; --r-lg: 24px; --r-xl: 32px;
+
+  /* Layout */
+  --gap: clamp(8px, 2vw, 14px);
+  --pad: clamp(14px, 4vw, 22px);
+}
+
+html, body {
+  min-height: 100%;
+  background: var(--canvas);
+  font-family: 'DM Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color: var(--ink);
+}
+
+/* ─────────────────────────────────────────
+   LAYOUT WRAPPER — responsive, no phone shell
+───────────────────────────────────────── */
+.card-root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--canvas);
+}
+
+/* ─────────────────────────────────────────
+   SCREENS
+───────────────────────────────────────── */
+.screen {
+  display: none;
+  flex-direction: column;
+  min-height: 100vh;
+  animation: fadeUp .4s cubic-bezier(.4,0,.2,1) both;
+}
+.screen.active { display: flex; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─────────────────────────────────────────
+   HERO  — warm parchment, gold arch lines
+───────────────────────────────────────── */
+.hero {
+  position: relative;
+  width: 100%;
+  min-height: clamp(200px, 32vw, 280px);
+  overflow: hidden;
+  background: linear-gradient(145deg, var(--hero-from) 0%, var(--hero-to) 100%);
+  flex-shrink: 0;
+}
+
+/* subtle diagonal texture */
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      transparent, transparent 28px,
+      rgba(184,148,90,0.04) 28px, rgba(184,148,90,0.04) 29px
+    );
+}
+
+/* gold grid overlay */
+.hero::after {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    repeating-linear-gradient(90deg, transparent, transparent 58px, rgba(184,148,90,0.06) 58px, rgba(184,148,90,0.06) 59px),
+    repeating-linear-gradient(0deg,  transparent, transparent 58px, rgba(184,148,90,0.06) 58px, rgba(184,148,90,0.06) 59px);
+}
+
+.hero-glow {
+  position: absolute; top: -60px; right: -60px;
+  width: 280px; height: 280px;
+  background: radial-gradient(circle, rgba(184,148,90,0.22) 0%, transparent 65%);
+}
+
+.hero-arch {
+  position: absolute; bottom: 0; left: 0; width: 100%;
+  opacity: 0.22;
+}
+
+.hero-fade {
+  position: absolute; bottom: -1px; left: 0; right: 0;
+  height: 80px;
+  background: linear-gradient(to top, var(--canvas) 20%, transparent);
+}
+
+.hero-label {
+  position: absolute;
+  top: clamp(28px, 5vw, 44px);
+  left: clamp(18px, 5vw, 32px);
+  z-index: 2;
+}
+
+.hero-eyebrow {
+  font-size: clamp(9px, 1.8vw, 11px);
+  font-weight: 400; letter-spacing: 0.24em;
+  text-transform: uppercase; color: var(--gold-deep);
+  margin-bottom: 8px;
+  display: flex; align-items: center; gap: 8px;
+}
+.hero-eyebrow::before {
+  content: ''; display: block; width: 22px; height: 1px;
+  background: var(--gold-deep); opacity: 0.7;
+}
+
+.hero-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(40px, 10vw, 60px);
+  font-weight: 300; line-height: 1.0; letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.hero-name em { font-style: italic; color: var(--gold-deep); }
+
+/* corner mark */
+.hero-corner {
+  position: absolute;
+  bottom: clamp(28px, 5vw, 42px);
+  right: clamp(18px, 5vw, 32px);
+  z-index: 2;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+}
+.hero-corner-line {
+  height: 1px; background: var(--gold); opacity: 0.4;
+}
+.hero-corner-text {
+  font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--gold-deep); opacity: 0.65;
+}
+
+/* ─────────────────────────────────────────
+   BENTO GRID
+───────────────────────────────────────── */
+.content {
+  padding: var(--pad);
+  padding-top: 0;
+  margin-top: calc(var(--gap) * -1);
+  flex: 1;
+}
+
+.bento {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+  margin-top: var(--gap);
+}
+
+/* ─────────────────────────────────────────
+   CARD BASE
+───────────────────────────────────────── */
+.card {
+  background: var(--paper);
+  border: 1px solid var(--border-lt);
+  border-radius: var(--r-md);
+  padding: clamp(14px, 3vw, 20px);
+  position: relative; overflow: hidden;
+  box-shadow: var(--sh-sm);
+  transition: transform .18s, box-shadow .18s;
+}
+.card:active { transform: scale(0.975); box-shadow: none; }
+
+.card.full { grid-column: 1 / -1; }
+
+/* ─────────────────────────────────────────
+   PROFILE CARD
+───────────────────────────────────────── */
+.profile-card {
+  grid-column: 1 / -1;
+  display: flex; align-items: center;
+  gap: clamp(12px, 3vw, 18px);
+  padding: clamp(16px, 3.5vw, 22px);
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-md);
+}
+
+.avatar-wrap { position: relative; flex-shrink: 0; }
+.avatar-placeholder {
+  width: clamp(64px, 16vw, 80px);
+  height: clamp(64px, 16vw, 80px);
+  border-radius: 18px;
+  background: linear-gradient(140deg, var(--gold-pale) 0%, var(--gold-light) 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(24px, 6vw, 32px);
+  font-weight: 300; color: var(--gold-deep);
+  box-shadow: 0 4px 16px rgba(184,148,90,0.18);
+}
+.avatar-badge {
+  position: absolute; bottom: -4px; right: -4px;
+  width: 20px; height: 20px; background: var(--gold);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  border: 2px solid var(--white);
+}
+.avatar-badge i { font-size: 7px; color: #fff; }
+
+.profile-role {
+  font-size: clamp(9px, 1.8vw, 10px); font-weight: 400;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 3px;
+}
+.profile-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(18px, 4.5vw, 24px); font-weight: 500;
+  color: var(--ink); line-height: 1.1; margin-bottom: 6px;
+}
+.profile-divider {
+  width: 26px; height: 1px;
+  background: linear-gradient(to right, var(--gold), transparent);
+  margin-bottom: 6px;
+}
+.profile-firm {
+  font-size: clamp(10px, 2.2vw, 12px); color: var(--ink-muted);
+  font-weight: 300; line-height: 1.4; margin-bottom: 5px;
+}
+.profile-location {
+  font-size: clamp(9px, 2vw, 11px); color: var(--ink-faint);
+  display: flex; align-items: center; gap: 4px;
+}
+.profile-location i { color: var(--gold); font-size: 8px; }
+
+/* ─────────────────────────────────────────
+   STAT CARDS — warm gold-tinted, NOT dark
+───────────────────────────────────────── */
+.stat-card {
+  display: flex; flex-direction: column; justify-content: space-between;
+  min-height: clamp(100px, 22vw, 130px);
+  background: linear-gradient(140deg, #FBF5E8 0%, #F2E8D0 100%);
+  border: 1px solid rgba(184,148,90,0.22);
+  position: relative; overflow: hidden;
+}
+.stat-card::before {
+  content: '';
+  position: absolute; top: -20px; right: -20px;
+  width: 80px; height: 80px;
+  background: radial-gradient(circle, rgba(184,148,90,0.14) 0%, transparent 70%);
+}
+
+.stat-top {
+  font-size: clamp(9px, 1.8vw, 10px); letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--gold-deep);
+  font-weight: 400; opacity: 0.75;
+}
+.stat-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(36px, 9vw, 48px); font-weight: 300;
+  color: var(--ink); line-height: 1; letter-spacing: -0.02em;
+}
+.stat-num sup {
+  font-size: clamp(16px, 3.5vw, 22px); font-weight: 300;
+  color: var(--gold-deep); vertical-align: super;
+}
+.stat-sub {
+  font-size: clamp(9px, 1.8vw, 11px); color: var(--ink-muted);
+  font-weight: 300; letter-spacing: 0.05em;
+}
+.stat-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: rgba(184,148,90,0.12); border: 1px solid rgba(184,148,90,0.28);
+  border-radius: 50px; padding: 3px 9px;
+  font-size: clamp(8px, 1.6vw, 9.5px); color: var(--gold-deep);
+  letter-spacing: 0.08em; text-transform: uppercase; width: fit-content;
+  margin-top: 7px;
+}
+.stat-pill i { font-size: 7px; }
+
+/* ─────────────────────────────────────────
+   EYEBROW
+───────────────────────────────────────── */
+.eyebrow-row {
+  font-size: clamp(9px, 1.8vw, 10px); letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--gold); font-weight: 400;
+  margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+}
+.eyebrow-row::after { content: ''; flex: 1; height: 1px; background: var(--border-lt); }
+
+/* ─────────────────────────────────────────
+   SPECIALTY PILLS
+───────────────────────────────────────── */
+.pill-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.pill {
+  padding: 6px clamp(10px, 2.5vw, 14px);
+  background: var(--canvas); border: 1px solid var(--border-lt);
+  border-radius: 50px; font-size: clamp(10px, 2.2vw, 12px);
+  color: var(--ink-muted); font-weight: 300; transition: all .18s; cursor: default;
+}
+.pill.hi {
+  background: rgba(184,148,90,0.1); border-color: rgba(184,148,90,0.3);
+  color: var(--gold-deep); font-weight: 400;
+}
+
+/* ─────────────────────────────────────────
+   CONTACT ROWS
+───────────────────────────────────────── */
+.contact-row {
+  display: flex; align-items: center; gap: 13px;
+  padding: 11px 0; border-bottom: 1px solid rgba(26,22,18,0.05);
+  text-decoration: none; transition: opacity .15s;
+}
+.contact-row:last-child { border-bottom: none; padding-bottom: 0; }
+.contact-row:first-child { padding-top: 0; }
+.contact-row:active { opacity: 0.55; }
+
+.ci {
+  width: clamp(30px, 7vw, 36px); height: clamp(30px, 7vw, 36px);
+  border-radius: 10px; background: var(--gold-faint);
+  border: 1px solid var(--border-lt);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.ci i { font-size: clamp(11px, 2.5vw, 13px); color: var(--gold-deep); }
+.ct {
+  font-size: clamp(8.5px, 1.8vw, 10px); color: var(--ink-faint);
+  text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1px;
+}
+.cv { font-size: clamp(11px, 2.5vw, 13.5px); color: var(--ink); font-weight: 300; }
+.ca { color: var(--border); font-size: 10px; margin-left: auto; flex-shrink: 0; }
+
+/* ─────────────────────────────────────────
+   SOCIAL GRID
+───────────────────────────────────────── */
+.social-grid {
+  grid-column: 1 / -1;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap);
+}
+.social-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; padding: clamp(11px, 2.5vw, 15px) 6px;
+  background: var(--white); border: 1px solid var(--border-lt);
+  border-radius: var(--r-sm); cursor: pointer; text-decoration: none;
+  box-shadow: var(--sh-sm); transition: all .18s;
+}
+.social-btn:active { background: var(--gold-faint); border-color: var(--gold); transform: scale(0.94); }
+.social-btn i { font-size: clamp(14px, 3.5vw, 18px); color: var(--ink-mid); }
+.social-btn span {
+  font-size: clamp(7.5px, 1.6vw, 9px); color: var(--ink-faint);
+  letter-spacing: 0.09em; text-transform: uppercase;
+}
+
+/* ─────────────────────────────────────────
+   CTA BUTTONS
+───────────────────────────────────────── */
+.btn-row {
+  grid-column: 1 / -1;
+  display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap);
+}
+
+.cta-btn {
+  width: 100%; padding: clamp(13px, 3vw, 17px) 10px;
+  background: linear-gradient(135deg, var(--gold-mid) 0%, var(--gold-deep) 100%);
+  border: none; border-radius: var(--r-md);
+  font-family: 'DM Sans', sans-serif;
+  font-size: clamp(10px, 2.2vw, 12.5px); font-weight: 500;
+  color: #fff; letter-spacing: 0.1em; text-transform: uppercase;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: all .18s; box-shadow: 0 6px 22px rgba(184,148,90,0.28);
+}
+.cta-btn:active { transform: scale(0.96); opacity: 0.9; }
+.cta-btn i { font-size: clamp(11px, 2.5vw, 14px); }
+
+.ghost-btn {
+  width: 100%; padding: clamp(13px, 3vw, 17px) 10px;
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  font-family: 'DM Sans', sans-serif;
+  font-size: clamp(10px, 2.2vw, 12.5px); font-weight: 400;
+  color: var(--ink-muted); letter-spacing: 0.1em; text-transform: uppercase;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: var(--sh-sm); transition: all .18s;
+}
+.ghost-btn:active { background: var(--gold-faint); border-color: var(--gold); }
+.ghost-btn i { font-size: clamp(11px, 2.5vw, 14px); color: var(--gold); }
+
+.full-btn-wrap { grid-column: 1 / -1; }
+
+/* ─────────────────────────────────────────
+   PAGE 2 — SHARE HEADER (warm, not dark)
+───────────────────────────────────────── */
+.share-header {
+  position: relative; overflow: hidden;
+  padding: clamp(28px, 6vw, 44px) var(--pad) clamp(24px, 5vw, 36px);
+  background: linear-gradient(145deg, #EDE3CE 0%, #DDD0B5 100%);
+  flex-shrink: 0;
+}
+.share-header::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      transparent, transparent 28px,
+      rgba(184,148,90,0.05) 28px, rgba(184,148,90,0.05) 29px
+    );
+}
+.share-header-glow {
+  position: absolute; top: -60px; right: -60px;
+  width: 240px; height: 240px;
+  background: radial-gradient(circle, rgba(184,148,90,0.2) 0%, transparent 65%);
+}
+.share-arch { position: absolute; bottom: 0; left: 0; width: 100%; opacity: 0.18; }
+.share-fade {
+  position: absolute; bottom: -1px; left: 0; right: 0; height: 50px;
+  background: linear-gradient(to top, var(--canvas), transparent); z-index: 2;
+}
+
+.back-btn {
+  background: none; border: none; cursor: pointer;
+  display: flex; align-items: center; gap: 6px;
+  margin-bottom: clamp(14px, 3vw, 20px); position: relative; z-index: 3;
+  padding: 0;
+}
+.back-btn i { font-size: 11px; color: var(--gold-deep); opacity: 0.65; }
+.back-btn span {
+  font-size: clamp(9px, 1.8vw, 10.5px); letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--gold-deep); opacity: 0.55;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.share-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(34px, 9vw, 52px); font-weight: 300;
+  color: var(--ink); line-height: 1.05; margin-bottom: 8px;
+  position: relative; z-index: 3;
+}
+.share-title em { font-style: italic; color: var(--gold-deep); }
+.share-sub {
+  font-size: clamp(11px, 2.4vw, 13px); color: var(--ink-muted);
+  font-weight: 300; line-height: 1.5; position: relative; z-index: 3;
+}
+
+/* ─────────────────────────────────────────
+   QR CARD
+───────────────────────────────────────── */
+.qr-card {
+  grid-column: 1 / -1;
+  display: flex; flex-direction: column; align-items: center; gap: 13px;
+  padding: clamp(20px, 5vw, 30px);
+  background: var(--white); border: 1px solid var(--border-lt);
+  border-radius: var(--r-lg); box-shadow: var(--sh-md); position: relative; overflow: hidden;
+}
+.qr-card::before {
+  content: ''; position: absolute; top: -50px; left: 50%; transform: translateX(-50%);
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(184,148,90,0.07) 0%, transparent 70%);
+}
+#qr-code {
+  background: var(--canvas); padding: 11px; border-radius: 14px;
+  border: 1px solid var(--border-lt); position: relative; z-index: 1;
+}
+#qr-code canvas, #qr-code img { display: block; border-radius: 4px; }
+.qr-label {
+  font-size: clamp(9px, 1.8vw, 10px); color: var(--ink-faint);
+  letter-spacing: 0.16em; text-transform: uppercase; text-align: center; z-index: 1; position: relative;
+}
+.qr-url {
+  font-family: 'Cormorant Garamond', serif; font-size: clamp(13px, 3vw, 15px);
+  color: var(--gold-deep); letter-spacing: 0.04em; z-index: 1; position: relative;
+}
+
+/* ─────────────────────────────────────────
+   LISTING CARD — warm SVG, no dark bg
+───────────────────────────────────────── */
+.listing-card {
+  grid-column: 1 / -1; padding: 0; overflow: hidden;
+  border-radius: var(--r-lg); border: 1px solid var(--border-lt);
+  box-shadow: var(--sh-sm);
+}
+.listing-img {
+  width: 100%; aspect-ratio: 16/7; min-height: 120px; max-height: 160px;
+  background: var(--gold-pale); position: relative; overflow: hidden;
+}
+.listing-img svg { width: 100%; height: 100%; }
+.listing-badge {
+  position: absolute; top: 11px; left: 11px;
+  background: rgba(253,251,247,0.92); backdrop-filter: blur(6px);
+  border: 1px solid var(--border-lt); border-radius: 50px;
+  padding: 4px 11px; font-size: clamp(8.5px, 1.8vw, 10px);
+  color: var(--gold-deep); letter-spacing: 0.14em; text-transform: uppercase; font-weight: 500;
+}
+.listing-price {
+  position: absolute; bottom: 11px; right: 13px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(18px, 5vw, 26px); font-weight: 400; color: var(--ink);
+}
+.listing-info { padding: clamp(12px, 3vw, 16px) clamp(14px, 3.5vw, 20px); background: var(--white); }
+.listing-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(17px, 4vw, 21px); font-weight: 400; color: var(--ink); margin-bottom: 5px;
+}
+.listing-detail { font-size: clamp(10px, 2.2vw, 12px); color: var(--ink-faint); display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.listing-detail span { display: flex; align-items: center; gap: 4px; }
+.listing-detail i { color: var(--gold); font-size: 9px; }
+
+/* ─────────────────────────────────────────
+   TESTIMONIAL
+───────────────────────────────────────── */
+.quote-mark {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(44px, 10vw, 60px); line-height: 0.5;
+  color: var(--gold); opacity: 0.3; margin-bottom: 11px;
+}
+.quote-text {
+  font-family: 'Cormorant Garamond', serif; font-style: italic;
+  font-size: clamp(13px, 3vw, 16px); font-weight: 300;
+  color: var(--ink-muted); line-height: 1.65; margin-bottom: 13px;
+}
+.quote-author { display: flex; align-items: center; gap: 9px; }
+.quote-dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold-deep));
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond', serif; font-size: 11px; color: #fff; font-weight: 500;
+}
+.quote-name { font-size: clamp(10px, 2.2vw, 12px); color: var(--ink-faint); font-weight: 300; }
+
+/* ─────────────────────────────────────────
+   SHARE METHOD GRID
+───────────────────────────────────────── */
+.share-method-grid {
+  grid-column: 1 / -1;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap);
+}
+
+/* ─────────────────────────────────────────
+   TOAST
+───────────────────────────────────────── */
+.save-toast {
+  position: fixed; bottom: 32px; left: 50%;
+  transform: translateX(-50%) translateY(12px);
+  background: var(--ink); color: var(--gold-light);
+  font-size: clamp(10px, 2.2vw, 12px); font-weight: 400;
+  padding: 10px 22px; border-radius: 50px; white-space: nowrap;
+  opacity: 0; transition: all .3s cubic-bezier(.4,0,.2,1);
+  pointer-events: none; z-index: 9999; letter-spacing: 0.08em;
+  border: 1px solid rgba(184,148,90,0.3);
+}
+.save-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ─────────────────────────────────────────
+   RESPONSIVE — wider screens center the card
+───────────────────────────────────────── */
+@media (min-width: 520px) {
+  html, body { background: #E0D9CE; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 32px 16px; }
+  .card-root {
+    width: 100%; max-width: 480px;
+    min-height: unset;
+    border-radius: var(--r-xl);
+    overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(184,148,90,0.2), var(--sh-lg);
+  }
+  .screen { min-height: unset; }
+}
+
+@media (min-width: 900px) {
+  html, body { padding: 48px 24px; }
+  .card-root { max-width: 440px; }
+}
+
+@media (max-width: 320px) {
+  :root { --gap: 8px; --pad: 12px; }
+  .social-grid, .share-method-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .btn-row { grid-template-columns: 1fr 1fr; gap: 8px; }
+}
+</style>
+</head>
+<body>
+
+<div class="save-toast" id="toast">✦ Contact Saved</div>
+
+<div class="card-root">
+
+  <!-- ══════════════════════════════
+       PAGE 1 — PROFILE
+  ══════════════════════════════ -->
+  <div class="screen active" id="screen-profile">
+
+    <!-- HERO — warm parchment, gold arch lines -->
+    <div class="hero">
+      <div class="hero-glow"></div>
+      <!-- Architectural SVG skyline — warm ink strokes -->
+      <svg class="hero-arch" viewBox="0 0 390 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="18" y="78" width="58" height="102" stroke="#8F6E35" stroke-width="0.7"/>
+        <rect x="28" y="88" width="10" height="12" stroke="#8F6E35" stroke-width="0.45"/>
+        <rect x="46" y="88" width="10" height="12" stroke="#8F6E35" stroke-width="0.45"/>
+        <rect x="28" y="110" width="10" height="12" stroke="#8F6E35" stroke-width="0.45"/>
+        <rect x="46" y="110" width="10" height="12" stroke="#8F6E35" stroke-width="0.45"/>
+        <rect x="34" y="138" width="8" height="42" stroke="#8F6E35" stroke-width="0.45"/>
+        <rect x="118" y="36" width="42" height="144" stroke="#8F6E35" stroke-width="0.7"/>
+        <rect x="126" y="50" width="8" height="10" stroke="#8F6E35" stroke-width="0.45"/>
+        <rect x="142" y="50" width="8" height="10" stroke="#8F6E35" stroke-width="0.45"/>
+        <rect x="126" y="70" width="8" height="10" stroke="#8F6E35" stroke-width="0.45"/>
+        <rect x="142" y="70" width="8" height="10" stroke="#8F6E35" stroke-width="0.45"/>
+        <rect x="126" y="90" width="8" height="10" stroke="#8F6E35" stroke-width="0.45"/>
+        <rect x="142" y="90" width="8" height="10" stroke="#8F6E35" stroke-width="0.45"/>
+        <rect x="126" y="110" width="8" height="10" stroke="#8F6E35" stroke-width="0.45"/>
+        <rect x="142" y="110" width="8" height="10" stroke="#8F6E35" stroke-width="0.45"/>
+        <rect x="133" y="138" width="10" height="42" stroke="#8F6E35" stroke-width="0.45"/>
+        <rect x="198" y="56" width="82" height="124" stroke="#8F6E35" stroke-width="0.7"/>
+        <rect x="208" y="70" width="12" height="14" stroke="#8F6E35" stroke-width="0.45"/>
+        <rect x="226" y="70" width="12" height="14" stroke="#8F6E35" stroke-width="0.45"/>
+        <rect x="244" y="70" width="12" height="14" stroke="#8F6E35" stroke-width="0.45"/>
+        <rect x="262" y="70" width="12" height="14" stroke="#8F6E35" stroke-width="0.45"/>
+        <rect x="208" y="95" width="12" height="14" stroke="#8F6E35" stroke-width="0.45"/>
+        <rect x="226" y="95" width="12" height="14" stroke="#8F6E35" stroke-width="0.45"/>
+        <rect x="244" y="95" width="12" height="14" stroke="#8F6E35" stroke-width="0.45"/>
+        <rect x="262" y="95" width="12" height="14" stroke="#8F6E35" stroke-width="0.45"/>
+        <rect x="226" y="138" width="26" height="42" stroke="#8F6E35" stroke-width="0.45"/>
+        <rect x="318" y="88" width="52" height="92" stroke="#8F6E35" stroke-width="0.55"/>
+        <rect x="326" y="98" width="8" height="10" stroke="#8F6E35" stroke-width="0.38"/>
+        <rect x="342" y="98" width="8" height="10" stroke="#8F6E35" stroke-width="0.38"/>
+        <rect x="326" y="118" width="8" height="10" stroke="#8F6E35" stroke-width="0.38"/>
+        <rect x="342" y="118" width="8" height="10" stroke="#8F6E35" stroke-width="0.38"/>
+        <rect x="334" y="148" width="8" height="32" stroke="#8F6E35" stroke-width="0.38"/>
+        <line x1="0" y1="180" x2="390" y2="180" stroke="#8F6E35" stroke-width="0.5"/>
+      </svg>
+      <div class="hero-label">
+        <p class="hero-eyebrow">Luxury Real Estate</p>
+        <h1 class="hero-name">Marcus<br/><em>Stone</em></h1>
+      </div>
+      <div class="hero-corner">
+        <div class="hero-corner-line" style="width:32px;"></div>
+        <div class="hero-corner-line" style="width:20px;"></div>
+        <span class="hero-corner-text">Beverly Hills</span>
+      </div>
+      <div class="hero-fade"></div>
+    </div>
+
+    <div class="content">
+      <div class="bento">
+
+        <!-- PROFILE -->
+        <div class="profile-card">
+          <div class="avatar-wrap">
+            <div class="avatar-placeholder">MS</div>
+            <div class="avatar-badge"><i class="fas fa-check"></i></div>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <p class="profile-role">Senior Advisor</p>
+            <h2 class="profile-name">Marcus Stone</h2>
+            <div class="profile-divider"></div>
+            <p class="profile-firm">Stone & Partners<br/>Luxury Realty Group</p>
+            <p class="profile-location"><i class="fas fa-location-dot"></i> Beverly Hills, CA</p>
+          </div>
+        </div>
+
+        <!-- STAT: YEARS -->
+        <div class="card stat-card">
+          <p class="stat-top">Experience</p>
+          <div>
+            <p class="stat-num">14<sup>+</sup></p>
+            <p class="stat-sub">Years Active</p>
+          </div>
+          <div class="stat-pill"><i class="fas fa-star"></i> Top Agent</div>
+        </div>
+
+        <!-- STAT: VOLUME -->
+        <div class="card stat-card">
+          <p class="stat-top">Total Volume</p>
+          <div>
+            <p class="stat-num"><sup style="font-size:clamp(14px,3vw,20px);">$</sup>2.4<sup>B</sup></p>
+            <p class="stat-sub">Properties Sold</p>
+          </div>
+          <div class="stat-pill"><i class="fas fa-award"></i> No.1 2024</div>
+        </div>
+
+        <!-- SPECIALTIES -->
+        <div class="card full">
+          <p class="eyebrow-row">Specialties</p>
+          <div class="pill-row">
+            <span class="pill hi">Ultra-Luxury Estates</span>
+            <span class="pill hi">Penthouse Living</span>
+            <span class="pill">New Developments</span>
+            <span class="pill">Off-Market Listings</span>
+            <span class="pill">Investment Properties</span>
+          </div>
+        </div>
+
+        <!-- CONTACT -->
+        <div class="card full">
+          <p class="eyebrow-row">Contact</p>
+          <a href="tel:+13105550192" class="contact-row">
+            <div class="ci"><i class="fas fa-phone"></i></div>
+            <div><p class="ct">Mobile</p><p class="cv">+1 (310) 555-0192</p></div>
+            <i class="fas fa-chevron-right ca"></i>
+          </a>
+          <a href="mailto:marcus@stoneandpartners.com" class="contact-row">
+            <div class="ci"><i class="fas fa-envelope"></i></div>
+            <div><p class="ct">Email</p><p class="cv">marcus@stoneandpartners.com</p></div>
+            <i class="fas fa-chevron-right ca"></i>
+          </a>
+          <a href="#" class="contact-row">
+            <div class="ci"><i class="fas fa-globe"></i></div>
+            <div><p class="ct">Website</p><p class="cv">stoneandpartners.com</p></div>
+            <i class="fas fa-chevron-right ca"></i>
+          </a>
+        </div>
+
+        <!-- SOCIAL -->
+        <div class="social-grid">
+          <a href="#" class="social-btn"><i class="fab fa-linkedin-in"></i><span>LinkedIn</span></a>
+          <a href="#" class="social-btn"><i class="fab fa-instagram"></i><span>Instagram</span></a>
+          <a href="#" class="social-btn"><i class="fab fa-x-twitter"></i><span>X</span></a>
+          <a href="#" class="social-btn"><i class="fab fa-youtube"></i><span>YouTube</span></a>
+        </div>
+
+        <!-- CTA ROW -->
+        <div class="btn-row">
+          <button class="cta-btn" onclick="saveContact()"><i class="fas fa-address-card"></i> Save Contact</button>
+          <button class="ghost-btn" onclick="toggleScreen('share')"><i class="fas fa-share-nodes"></i> Share Card</button>
+        </div>
+
+      </div>
+    </div>
+  </div><!-- /screen-profile -->
+
+
+  <!-- ══════════════════════════════
+       PAGE 2 — SHARE
+  ══════════════════════════════ -->
+  <div class="screen" id="screen-share">
+
+    <!-- SHARE HEADER — warm parchment, NOT dark -->
+    <div class="share-header">
+      <div class="share-header-glow"></div>
+      <!-- warm arch lines -->
+      <svg class="share-arch" viewBox="0 0 390 90" fill="none">
+        <rect x="18" y="14" width="40" height="76" stroke="#8F6E35" stroke-width="0.55"/>
+        <rect x="120" y="3" width="30" height="87" stroke="#8F6E35" stroke-width="0.55"/>
+        <rect x="200" y="11" width="60" height="79" stroke="#8F6E35" stroke-width="0.55"/>
+        <rect x="318" y="24" width="44" height="66" stroke="#8F6E35" stroke-width="0.45"/>
+        <line x1="0" y1="90" x2="390" y2="90" stroke="#8F6E35" stroke-width="0.45"/>
+      </svg>
+      <div class="share-fade"></div>
+
+      <button class="back-btn" onclick="toggleScreen('profile')">
+        <i class="fas fa-arrow-left"></i><span>Back to Profile</span>
+      </button>
+      <h2 class="share-title">Share My<br/><em>Card</em></h2>
+      <p class="share-sub">Scan the QR or choose any channel below.</p>
+    </div>
+
+    <div class="content">
+      <div class="bento">
+
+        <!-- QR -->
+        <div class="qr-card">
+          <div id="qr-code"></div>
+          <p class="qr-label">Scan to connect</p>
+          <p class="qr-url">stoneandpartners.com/marcus</p>
+        </div>
+
+        <!-- LISTING — warm SVG illustration -->
+        <div class="listing-card">
+          <div class="listing-img">
+            <!-- Warm daytime luxury villa SVG — parchment tones only -->
+            <svg viewBox="0 0 480 150" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#E8DECA"/>
+                  <stop offset="100%" stop-color="#D4C8AE"/>
+                </linearGradient>
+                <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#F0E6D0"/>
+                  <stop offset="100%" stop-color="#E0D2B6"/>
+                </linearGradient>
+              </defs>
+              <!-- Sky -->
+              <rect width="480" height="150" fill="url(#sky2)"/>
+              <!-- Sun -->
+              <circle cx="400" cy="32" r="22" fill="rgba(201,169,110,0.2)"/>
+              <circle cx="400" cy="32" r="14" fill="rgba(201,169,110,0.35)"/>
+              <!-- Ground -->
+              <rect x="0" y="120" width="480" height="30" fill="#C8BC9E"/>
+              <line x1="0" y1="120" x2="480" y2="120" stroke="#8F6E35" stroke-width="0.5" stroke-opacity="0.4"/>
+              <!-- Villa main body -->
+              <rect x="80" y="58" width="320" height="62" fill="url(#wall)" stroke="#8F6E35" stroke-width="0.7" stroke-opacity="0.45"/>
+              <!-- Roof parapet -->
+              <rect x="68" y="48" width="344" height="14" fill="#E8DCС4" stroke="#8F6E35" stroke-width="0.65" stroke-opacity="0.5"/>
+              <!-- Parapet teeth -->
+              <rect x="68"  y="40" width="20" height="10" fill="#EDE3CC" stroke="#8F6E35" stroke-width="0.5" stroke-opacity="0.45"/>
+              <rect x="96"  y="40" width="20" height="10" fill="#EDE3CC" stroke="#8F6E35" stroke-width="0.5" stroke-opacity="0.45"/>
+              <rect x="124" y="40" width="20" height="10" fill="#EDE3CC" stroke="#8F6E35" stroke-width="0.5" stroke-opacity="0.45"/>
+              <rect x="292" y="40" width="20" height="10" fill="#EDE3CC" stroke="#8F6E35" stroke-width="0.5" stroke-opacity="0.45"/>
+              <rect x="320" y="40" width="20" height="10" fill="#EDE3CC" stroke="#8F6E35" stroke-width="0.5" stroke-opacity="0.45"/>
+              <rect x="348" y="40" width="20" height="10" fill="#EDE3CC" stroke="#8F6E35" stroke-width="0.5" stroke-opacity="0.45"/>
+              <rect x="376" y="40" width="36" height="10" fill="#EDE3CC" stroke="#8F6E35" stroke-width="0.5" stroke-opacity="0.45"/>
+              <!-- Windows -->
+              <rect x="98"  y="70" width="38" height="30" fill="rgba(201,169,110,0.22)" stroke="#8F6E35" stroke-width="0.6" stroke-opacity="0.5"/>
+              <line x1="117" y1="70" x2="117" y2="100" stroke="#8F6E35" stroke-width="0.4" stroke-opacity="0.4"/>
+              <rect x="154" y="70" width="38" height="30" fill="rgba(201,169,110,0.18)" stroke="#8F6E35" stroke-width="0.6" stroke-opacity="0.5"/>
+              <line x1="173" y1="70" x2="173" y2="100" stroke="#8F6E35" stroke-width="0.4" stroke-opacity="0.4"/>
+              <rect x="286" y="70" width="38" height="30" fill="rgba(201,169,110,0.18)" stroke="#8F6E35" stroke-width="0.6" stroke-opacity="0.5"/>
+              <line x1="305" y1="70" x2="305" y2="100" stroke="#8F6E35" stroke-width="0.4" stroke-opacity="0.4"/>
+              <rect x="342" y="70" width="38" height="30" fill="rgba(201,169,110,0.22)" stroke="#8F6E35" stroke-width="0.6" stroke-opacity="0.5"/>
+              <line x1="361" y1="70" x2="361" y2="100" stroke="#8F6E35" stroke-width="0.4" stroke-opacity="0.4"/>
+              <!-- Front door -->
+              <rect x="216" y="78" width="48" height="42" fill="rgba(143,110,53,0.12)" stroke="#8F6E35" stroke-width="0.7" stroke-opacity="0.6"/>
+              <rect x="220" y="82" width="18" height="22" fill="rgba(143,110,53,0.15)" stroke="#8F6E35" stroke-width="0.4" stroke-opacity="0.5"/>
+              <rect x="242" y="82" width="18" height="22" fill="rgba(143,110,53,0.15)" stroke="#8F6E35" stroke-width="0.4" stroke-opacity="0.5"/>
+              <circle cx="240" cy="104" r="2.5" fill="#8F6E35" fill-opacity="0.6"/>
+              <!-- Driveway -->
+              <path d="M210 120 L185 150 L295 150 L270 120Z" fill="rgba(143,110,53,0.06)" stroke="#8F6E35" stroke-width="0.4" stroke-opacity="0.3"/>
+              <!-- Pool -->
+              <rect x="82" y="122" width="66" height="10" fill="rgba(120,180,220,0.22)" stroke="rgba(100,160,200,0.35)" stroke-width="0.5" rx="3"/>
+              <!-- Trees -->
+              <ellipse cx="44" cy="90" rx="18" ry="26" fill="rgba(120,140,80,0.2)" stroke="rgba(100,120,60,0.3)" stroke-width="0.5"/>
+              <rect x="42" y="116" width="4" height="8" fill="rgba(120,100,60,0.3)"/>
+              <ellipse cx="438" cy="88" rx="18" ry="28" fill="rgba(120,140,80,0.2)" stroke="rgba(100,120,60,0.3)" stroke-width="0.5"/>
+              <rect x="436" y="116" width="4" height="8" fill="rgba(120,100,60,0.3)"/>
+              <!-- Ground shadows -->
+              <ellipse cx="117" cy="120" rx="22" ry="4" fill="rgba(143,110,53,0.08)"/>
+              <ellipse cx="240" cy="120" rx="22" ry="4" fill="rgba(143,110,53,0.08)"/>
+              <ellipse cx="361" cy="120" rx="22" ry="4" fill="rgba(143,110,53,0.08)"/>
+            </svg>
+            <div class="listing-badge">Featured</div>
+            <div class="listing-price">$8.5M</div>
+          </div>
+          <div class="listing-info">
+            <p class="listing-name">The Belgravia Estate</p>
+            <div class="listing-detail">
+              <span><i class="fas fa-bed"></i> 6 Beds</span>
+              <span><i class="fas fa-bath"></i> 7 Baths</span>
+              <span><i class="fas fa-vector-square"></i> 9,400 sqft</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TESTIMONIAL -->
+        <div class="card full">
+          <div class="quote-mark">"</div>
+          <p class="quote-text">Marcus found our dream home off-market in under three weeks. His discretion and network are unmatched in this city.</p>
+          <div class="quote-author">
+            <div class="quote-dot">JR</div>
+            <span class="quote-name">James R. — Beverly Hills Client</span>
+          </div>
+        </div>
+
+        <!-- SHARE METHODS -->
+        <div class="share-method-grid">
+          <a href="#" class="social-btn"><i class="fab fa-whatsapp"></i><span>WhatsApp</span></a>
+          <a href="#" class="social-btn"><i class="fas fa-envelope"></i><span>Email</span></a>
+          <a href="#" class="social-btn"><i class="fab fa-telegram"></i><span>Telegram</span></a>
+          <a href="#" class="social-btn"><i class="fas fa-link"></i><span>Copy Link</span></a>
+        </div>
+
+        <!-- SAVE CONTACT — full width, no duplication -->
+        <div class="full-btn-wrap">
+          <button class="cta-btn" onclick="saveContact()"><i class="fas fa-address-card"></i> Save Contact</button>
+        </div>
+
+      </div>
+    </div>
+  </div><!-- /screen-share -->
+
+</div><!-- /card-root -->
+
+<script>
+  function toggleScreen(target) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const next = document.getElementById('screen-' + target);
+    next.classList.add('active');
+    next.scrollTop = 0;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  window.addEventListener('load', () => {
+    const size = Math.min(160, Math.round(window.innerWidth * 0.36));
+    try {
+      new QRCode(document.getElementById('qr-code'), {
+        text: 'https://stoneandpartners.com/marcus',
+        width: size, height: size,
+        colorDark: '#1E1A14', colorLight: '#F5F0E8',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    } catch(e) {
+      document.getElementById('qr-code').innerHTML =
+        `<div style="width:${size}px;height:${size}px;background:#F5F0E8;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#1E1A14;text-align:center;padding:10px;line-height:1.5;">stoneandpartners.com/marcus</div>`;
+    }
+  });
+
+  function saveContact() {
+    const vcard = [
+      'BEGIN:VCARD','VERSION:3.0','FN:Marcus Stone',
+      'ORG:Stone & Partners Luxury Realty Group',
+      'TITLE:Senior Luxury Real Estate Advisor',
+      'TEL;TYPE=CELL:+13105550192',
+      'EMAIL:marcus@stoneandpartners.com',
+      'URL:https://stoneandpartners.com/marcus',
+      'ADR;TYPE=WORK:;;Beverly Hills;CA;90210;USA',
+      'NOTE:Top 1% Luxury Real Estate Advisor. $2.4B+ in sales.',
+      'END:VCARD'
+    ].join('\n');
+    const blob = new Blob([vcard], { type: 'text/vcard' });
+    const url  = URL.createObjectURL(blob);
+    const a = Object.assign(document.createElement('a'), { href: url, download: 'marcus-stone.vcf' });
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2400);
+  }
+</script>
+</body>
+</html>
